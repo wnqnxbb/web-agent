@@ -1,5 +1,12 @@
 # web-agent 工具详细参考
 
+## 总说明
+
+- 优先使用已安装的 skill 作为统一入口，因为它封装了更稳定的调用约定
+- 但 skill 不是唯一入口；如果用户没有安装对应 skill，仍可退回到底层 CLI 或 HTTP API 完成操作
+- Tavily 可直接使用 `tvly` CLI；XCrawl 可直接用 `curl` 或 `node` 请求官方 API
+- 选择原则：能用 skill 就先用 skill；skill 缺失时，不要误判为“无法操作”，而是降级到底层能力继续完成任务
+
 ## tavily-search
 
 ### 概述
@@ -7,6 +14,28 @@
 
 ### 使用方式
 通过已安装的 tavily-search skill 调用。具体参数参考 tavily-search skill 文档。
+
+### 无 skill 时的基础操作
+
+即使没有安装 `tavily-search skill`，只要本机有 `tvly` CLI 并完成登录，也可以直接搜索。
+
+```bash
+# 安装并登录 tvly CLI
+curl -fsSL https://cli.tavily.com/install.sh | bash
+tvly login
+
+# 基础搜索
+tvly search "OpenAI API latest docs" --json
+
+# 高级搜索
+tvly search "AI news" --time-range week --topic news --max-results 10 --json
+```
+
+常用判断方式：
+- `command -v tvly` 用于检查 CLI 是否存在
+- `tvly search --help` 用于检查搜索子命令是否可用
+
+这意味着 Tavily 的能力并不依赖 `skill` 本身；`skill` 主要是更统一的封装入口，底层仍然是 `tvly` CLI。
 
 ### 最佳实践
 - 搜索词要具体，包含关键实体名、年份、数字
@@ -22,6 +51,29 @@
 
 ### 使用方式
 通过已安装的 xcrawl skill 调用。具体参数参考 xcrawl skill 文档。
+
+### 无 skill 时的基础操作
+
+即使没有安装 `xcrawl skill`，也可以直接调用 XCrawl 官方 API。推荐把 API Key 放在本地配置文件 `~/.xcrawl/config.json`：
+
+```json
+{
+  "XCRAWL_API_KEY": "<your_api_key>"
+}
+```
+
+最小 `curl` 示例：
+
+```bash
+API_KEY="$(node -e "const fs=require('fs');const p=process.env.HOME+'/.xcrawl/config.json';const k=JSON.parse(fs.readFileSync(p,'utf8')).XCRAWL_API_KEY||'';process.stdout.write(k)")"
+
+curl -sS -X POST "https://run.xcrawl.com/v1/scrape" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ${API_KEY}" \
+  -d '{"url":"https://example.com","mode":"sync","output":{"formats":["markdown","links"]}}'
+```
+
+如果用户给的是明确 URL，需要抽正文、链接、截图或结构化结果，而本地又没装 `xcrawl skill`，就可以直接走这条 HTTP API 路径。
 
 ### 最佳实践
 - 在 tavily 结果不理想时作为补充

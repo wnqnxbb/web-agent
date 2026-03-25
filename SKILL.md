@@ -19,16 +19,33 @@ description: >
 
 ## 前置检查
 
-首次使用时，检查以下依赖是否就绪：
+首次使用 `web-agent`，或怀疑本地联网能力异常时，优先运行：
 
-1. **tavily-search skill** — 运行 `npx skills list` 检查是否包含 tavily-search
-2. **xcrawl skill** — 检查是否包含 xcrawl
-3. **bb-browser** — 运行 `which bb-browser` 检查是否已全局安装；如果未安装，检查 `which agent-browser`（bb-browser 与 agent-browser CLI 接口一致，可互为替代）
+```bash
+bash scripts/bootstrap.sh
+```
+
+这是一个**快速依赖体检脚本**，不是每次任务都必须运行。适合以下场景：
+
+1. **首次进入 skill** — 快速确认本机基础依赖是否就绪
+2. **命令不存在或能力异常** — 例如 `tvly`、`bb-browser` 无法执行，或怀疑 API Key 没配置好
+3. **切换机器 / 新环境 / 清理配置后** — 重新确认当前环境状态
+
+如果已经明确环境正常，不需要在每次联网任务前重复运行。
+
+当前脚本检查以下项目：
+
+1. **Node.js** — 是否已安装且可执行
+2. **tvly search** — 运行 `command -v tvly` 与 `tvly search --help` 做快速检查
+3. **bb-browser** — 运行 `which bb-browser` 检查是否已全局安装；如果未安装，再检查 `which agent-browser`（bb-browser 与 agent-browser CLI 接口一致，可互为替代）
 4. **环境变量** — 检查 `TAVILY_API_KEY` 和 `XCRAWL_API_KEY` 是否已设置
+5. **Jina 可达性** — 快速探测 `https://r.jina.ai/` 是否可达
 
 **依赖缺失时的处理**：
-- 如果**全部缺失**：读取 `references/bootstrap.md` 引导用户完成安装，安装完成前暂停任务
-- 如果**部分可用**：用可用工具继续执行，在输出末尾提醒用户安装缺失的依赖以获得最佳体验
+- 先看 `scripts/bootstrap.sh` 的输出，再按缺失项读取对应 reference 文档，不要一上来全量翻文档
+- 如果缺的是安装或配置项：读取 `references/bootstrap.md` 引导完成安装、登录和 API Key 配置
+- 如果工具本身可用，但需要具体命令、参数或底层 API 用法：读取 `references/tool-reference.md`
+- 如果只是部分能力缺失：优先用可用工具继续执行，在输出末尾提醒用户补齐缺失依赖
 - **Jina 和 defuddle 无需安装**，它们是 Web 服务，通过 curl 调用
 
 ## 浏览哲学
@@ -266,6 +283,6 @@ bb-browser 的完整命令参考、认证流程、session 管理等高级用法�
 
 | 文件 | 何时加载 |
 |------|---------|
-| `references/bootstrap.md` | 首次使用或依赖缺失时 |
-| `references/tool-reference.md` | 需要工具的详细参数或高级用法时 |
-| `references/decision-tree.md` | 复杂场景需要详细路由案例参考时 |
+| `references/bootstrap.md` | 首次初始化环境时；`scripts/bootstrap.sh` 报依赖或配置缺失时；需要安装或配置 `tvly`、XCrawl、`bb-browser` 时 |
+| `references/tool-reference.md` | 需要具体命令、参数、示例时；需要使用底层 CLI / HTTP API 时；即使没有安装对应 skill，也要继续完成任务时 |
+| `references/decision-tree.md` | 不确定该选搜索、静态抓取还是浏览器自动化时；复杂任务需要更细的路由案例参考时 |

@@ -24,25 +24,16 @@ else
   READY=false
 fi
 
-# 2. tavily-search skill
-if npx skills list 2>/dev/null | grep -qi "tavily"; then
-  ok "tavily-search skill 已安装"
+# 2. tvly search
+if command -v tvly &>/dev/null && tvly search --help &>/dev/null; then
+  ok "tvly search 可用"
 else
-  warn "tavily-search skill 未安装"
-  echo "    安装: npx skills add https://github.com/tavily-ai/skills --skill tavily-search"
+  warn "tvly search 不可用"
+  echo "    安装/说明: https://skills.sh/tavily-ai/skills/tavily-search"
   READY=false
 fi
 
-# 3. xcrawl skill
-if npx skills list 2>/dev/null | grep -qi "xcrawl"; then
-  ok "xcrawl skill 已安装"
-else
-  warn "xcrawl skill 未安装"
-  echo "    参考: https://github.com/xcrawl-api/xcrawl-skills/blob/main/README.zh-CN.md"
-  READY=false
-fi
-
-# 4. bb-browser
+# 3. bb-browser
 if command -v bb-browser &>/dev/null; then
   ok "bb-browser $(bb-browser --version 2>/dev/null || echo '已安装')"
 else
@@ -52,7 +43,7 @@ else
   READY=false
 fi
 
-# 5. TAVILY_API_KEY
+# 4. TAVILY_API_KEY
 if [ -n "${TAVILY_API_KEY:-}" ]; then
   ok "TAVILY_API_KEY 已设置"
 else
@@ -62,7 +53,7 @@ else
   READY=false
 fi
 
-# 6. XCRAWL_API_KEY
+# 5. XCRAWL_API_KEY
 if [ -n "${XCRAWL_API_KEY:-}" ]; then
   ok "XCRAWL_API_KEY 已设置"
 else
@@ -72,8 +63,8 @@ else
   READY=false
 fi
 
-# 7. Jina/defuddle (网络服务，只检查可达性)
-if curl -s --max-time 5 "https://r.jina.ai/" &>/dev/null; then
+# 6. Jina/defuddle (网络服务，只做快速可达性检查)
+if curl -sS -o /dev/null --max-time 2 "https://r.jina.ai/" 2>/dev/null; then
   ok "Jina (r.jina.ai) 可达"
 else
   warn "Jina (r.jina.ai) 不可达（可能是网络问题，非必须）"
