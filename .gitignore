@@ -1,0 +1,30 @@
+# Skills installer generated directories (symlinks to .agents/skills/)
+.adal/
+.augment/
+.claude/
+.commandcode/
+.continue/
+.crush/
+.factory/
+.goose/
+.iflow/
+.junie/
+.kilocode/
+.mcpjam/
+.mux/
+.neovate/
+.openhands/
+.pi/
+.pochi/
+.trae/
+.vibe/
+.windsurf/
+
+# Installed skills (can be reinstalled via npx skills add)
+.agents/
+skills/
+skills-lock.json
+
+# Eval workspace (test results)
+web-agent-workspace/
+evals/
